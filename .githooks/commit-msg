@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects commit messages that attribute work to AI tools.
+# Enable once per clone:  git config core.hooksPath .githooks
+
+msg_file="$1"
+
+if grep -Eiq 'co-authored-by:.*(claude|anthropic|gemini|google ai|openai|chatgpt|gpt|copilot|cursor|codex|noreply@anthropic)|generated (with|by) .*(claude|ai|gemini|gpt|copilot|cursor|codex)|🤖|\b(claude|gemini|chatgpt|copilot|anthropic|openai)\b' "$msg_file"; then
+  echo "commit-msg: AI attribution is not allowed in commit messages." >&2
+  echo "Remove the offending line(s) and commit again." >&2
+  exit 1
+fi
+
+exit 0
