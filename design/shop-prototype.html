@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Whittingham shop prototype</title>
+<meta name="claude:search" content="Interactive prototype of a 3D online butcher shop. Starts outside the shop front, the doors slide open and the camera walks inside; visitors look around, click a counter to walk to it, see that department's products laid out on trays, and open any product in a 3D viewer to add it to the basket.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#141312;--mute:#66605a;--red:#c9221a;--line:#e3ddd6;--paper:#fff}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1f22;color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif}
+canvas#world{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.disp{font-stretch:125%;font-weight:800;letter-spacing:-.02em;line-height:1}
+button{font:inherit}
+.note{position:fixed;top:0;left:0;right:0;background:rgba(20,19,18,.86);color:#fff;font-size:12.5px;padding:6px 16px;z-index:20}
+.hud{position:fixed;top:30px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px max(3vw,16px);z-index:10;pointer-events:none}
+.hud>*{pointer-events:auto}
+.mark{color:#fff;font-size:22px;text-decoration:none}
+body.inside .mark{color:var(--ink)}
+.hud .right{display:flex;gap:10px;align-items:center}
+.pill{border:0;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14px;cursor:pointer;background:#fff;color:var(--ink);text-decoration:none;display:inline-flex;gap:8px;align-items:center;min-height:42px}
+.pill.dark{background:var(--ink);color:#fff}
+.pill i{font-style:normal;background:var(--red);color:#fff;border-radius:999px;min-width:22px;line-height:22px;text-align:center;font-size:12px}
+.panel{position:fixed;z-index:10;transition:opacity .45s,transform .45s}
+.hide{opacity:0;pointer-events:none;transform:translateY(12px)}
+#intro{left:max(4vw,16px);bottom:max(6vh,24px);max-width:560px;color:#fff}
+#intro h1{font-size:clamp(40px,6vw,84px);margin:0 0 14px;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+#intro p{font-size:18px;margin:0 0 22px;max-width:40ch;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.btn{border:0;border-radius:999px;padding:17px 26px;font-weight:700;font-size:16px;cursor:pointer;min-height:52px;display:inline-flex;align-items:center;text-decoration:none}
+.btn.go{background:var(--red);color:#fff}
+.btn.go:hover{background:#a3170f}
+.btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+#floor{left:0;right:0;bottom:0;padding:0 max(3vw,16px) max(18px,env(safe-area-inset-bottom))}
+#floor .hint{display:inline-block;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;margin-bottom:10px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border:0;background:#fff;border-radius:999px;padding:11px 16px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.chips button:hover{background:var(--ink);color:#fff}
+#counter{left:max(3vw,16px);bottom:max(18px,env(safe-area-inset-bottom));width:min(380px,calc(100vw - 32px));background:#fff;border-radius:6px;padding:18px;max-height:min(62vh,560px);display:flex;flex-direction:column}
+#counter h2{font-size:30px;margin:0 0 4px}
+#counter .sub{color:var(--mute);font-size:14px;margin:0 0 12px}
+#counter ul{list-style:none;margin:0 0 14px;padding:0;overflow:auto;border-top:1px solid var(--line)}
+#counter li button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:12px 2px;cursor:pointer}
+#counter li button:hover{background:#faf6f3}
+#counter li b{font-weight:600}
+#counter li small{display:block;color:var(--mute);font-size:13px}
+#counter li span{font-weight:700;white-space:nowrap}
+#product{top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;display:flex;flex-direction:column;transform:translateX(0)}
+#product.hide{transform:translateX(30px)}
+#product .view{position:relative;flex:0 0 auto;height:min(44vh,380px);background:#f4ede8}
+#product canvas{width:100%;height:100%;display:block;cursor:grab}
+#product .close{position:absolute;top:44px;right:14px}
+#product .body{padding:22px;overflow:auto}
+#product h3{font-size:28px;margin:0 0 6px}
+#product .desc{color:var(--mute);margin:0 0 16px}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.vars button{border:0;border-radius:999px;padding:10px 14px;cursor:pointer;background:#fff;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:600;min-height:42px}
+.vars button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.buy{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.buy .price{font-size:30px}
+.drag{position:absolute;left:14px;bottom:12px;font-size:13px;color:var(--mute)}
+#tip{position:fixed;z-index:15;background:var(--ink);color:#fff;font-size:13px;padding:6px 10px;border-radius:4px;pointer-events:none;transform:translate(-50%,-140%);white-space:nowrap}
+#toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;z-index:30;font-weight:600;font-size:14px}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#1d1f22;color:#fff;z-index:40;font-size:15px}
+#nogl{position:fixed;inset:0;display:none;place-items:center;background:#f4ede8;padding:24px;text-align:center;z-index:41}
+.note .short{display:none}
+@media(max-width:700px){
+  .note .long{display:none}
+  .note .short{display:inline}
+  #intro p{font-size:16px}
+  #counter{left:0;right:0;bottom:0;width:auto;border-radius:12px 12px 0 0;max-height:52vh}
+  #product .view{height:36vh}
+  .hud .label{display:none}
+}
+@media(prefers-reduced-motion:reduce){.panel{transition:none}}
+</style>
+</head>
+<body>
+<div class="note"><span class="long">Prototype for review. In the final site the outside view is a filmed or rendered video that hands over to the 3D shop at the door. Shop layout, models and products are placeholders.</span><span class="short">Prototype: layout, models and products are placeholders.</span></div>
+<canvas id="world" aria-label="3D view of the Whittingham shop"></canvas>
+<div id="loading">Setting out the counters...</div>
+<div id="nogl">This prototype needs WebGL, which this browser has turned off.</div>
+
+<div class="hud">
+  <a class="mark disp" href="#">whittingham</a>
+  <div class="right">
+    <a class="pill label" href="#">Shop the list</a>
+    <button class="pill dark" type="button" id="basketBtn">Basket <i id="count">0</i></button>
+  </div>
+</div>
+
+<section class="panel" id="intro">
+  <h1 class="disp">Come in, we're open.</h1>
+  <p>Walk round the shop, step up to any counter and pick your cuts. Delivered chilled the next day.</p>
+  <div class="row">
+    <button class="btn go" id="enter" type="button">Enter the shop</button>
+    <a class="btn ghost" href="#">Shop the list</a>
+  </div>
+</section>
+
+<section class="panel hide" id="floor" aria-label="Shop floor">
+  <div class="hint" id="hint">Drag to look around. Click a counter to walk over.</div>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section class="panel hide" id="counter" aria-labelledby="ctitle">
+  <h2 class="disp" id="ctitle"></h2>
+  <p class="sub" id="csub"></p>
+  <ul id="clist"></ul>
+  <div class="row"><button class="pill dark" id="backFloor" type="button">Back to the shop floor</button></div>
+</section>
+
+<aside class="panel hide" id="product" aria-labelledby="ptitle">
+  <div class="view"><canvas id="turn"></canvas><span class="drag">Drag to turn</span><button class="pill close" id="closeP" type="button">Close</button></div>
+  <div class="body">
+    <h3 class="disp" id="ptitle"></h3>
+    <p class="desc" id="pdesc"></p>
+    <div class="vars" id="pvars"></div>
+    <div class="buy"><span class="price disp" id="pprice"></span><button class="btn go" id="add" type="button">Add to basket</button></div>
+  </div>
+</aside>
+
+<div id="tip" hidden></div>
+<div id="toast" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+const DEPTS = [
+  { key: "beef", name: "Beef", wall: "left", z: -4.0, kind: "chiller" },
+  { key: "lamb", name: "Lamb", wall: "left", z: -0.4, kind: "chiller" },
+  { key: "pork", name: "Pork", wall: "back", x: -3.6, kind: "chiller" },
+  { key: "poultry", name: "Poultry", wall: "back", x: 0, kind: "chiller" },
+  { key: "sausages", name: "Sausages and burgers", wall: "back", x: 3.6, kind: "chiller" },
+  { key: "deli", name: "Deli", wall: "right", z: -4.0, kind: "chiller" },
+  { key: "pantry", name: "Sauces and rubs", wall: "right", z: -0.4, kind: "shelf" }
+];
+const PRODUCTS = [
+  ["beef", "Dry-aged rib-eye", "Aged 28 days on the bone", "steak", [["2 x 250g", 16.5], ["4 x 250g", 31]]],
+  ["beef", "Sirloin steak", "Grass-fed, trimmed", "steak", [["2 x 225g", 14], ["4 x 225g", 26.5]]],
+  ["beef", "Rolled topside", "Roasting joint, tied", "joint", [["1kg", 15.5], ["1.5kg", 22.9]]],
+  ["beef", "Steak mince", "12% fat", "mince", [["500g", 6.2], ["1kg", 11.8]]],
+  ["lamb", "Lamb shoulder", "Bone in, slow roast", "joint", [["1.8kg", 24], ["2.4kg", 31.5]]],
+  ["lamb", "Lamb chops", "Loin, French trimmed", "chop", [["4 pack", 12.4], ["8 pack", 23.9]]],
+  ["lamb", "Lamb mince", "Lean", "mince", [["500g", 6.9]]],
+  ["pork", "Pork chops", "Outdoor-reared, bone in", "chop", [["2 pack", 7.5], ["4 pack", 14.2]]],
+  ["pork", "Pork belly", "Scored, boneless", "joint", [["1kg", 11.9]]],
+  ["pork", "Smoked back bacon", "Dry-cured, 300g", "bacon", [["300g", 4.6], ["600g", 8.8]]],
+  ["poultry", "Whole chicken", "Free-range, about 1.6kg", "bird", [["1.6kg", 11.9], ["2.2kg", 15.4]]],
+  ["poultry", "Chicken breasts", "Skin on", "breast", [["2 pack", 7.2], ["4 pack", 13.8]]],
+  ["poultry", "Chicken thighs", "Bone in", "breast", [["6 pack", 6.4]]],
+  ["sausages", "Pork and leek sausages", "Made in the shop", "sausage", [["6 pack", 5.2], ["12 pack", 9.9]]],
+  ["sausages", "Cumberland coil", "Peppery, 450g", "coil", [["450g", 5.8]]],
+  ["sausages", "Steak burgers", "Quarter pound", "burger", [["4 pack", 7.9], ["8 pack", 14.9]]],
+  ["deli", "Salami", "Fennel, sliced to order", "salami", [["100g", 3.4], ["250g", 7.9]]],
+  ["deli", "Honey roast ham", "Carved in the shop", "ham", [["150g", 3.9], ["300g", 7.4]]],
+  ["deli", "Pork pie", "Hand raised", "pie", [["Single", 4.2], ["Large", 12.5]]],
+  ["pantry", "Smoky barbecue sauce", "250ml", "bottle", [["250ml", 4.5]]],
+  ["pantry", "Peppercorn sauce", "250ml", "bottle", [["250ml", 4.5]]],
+  ["pantry", "Steak rub", "Coarse, 90g", "jar", [["90g", 3.8]]],
+  ["pantry", "Lamb rub", "Rosemary and garlic, 90g", "jar", [["90g", 3.8]]],
+  ["pantry", "Mint sauce", "190g", "jar", [["190g", 3.2]]]
+].map(([dept, name, desc, type, vars], i) => ({ id: i, dept, name, desc, type, vars }));
+const gbp = n => "£" + n.toFixed(2);
+
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if (!window.THREE) { $("loading").hidden = true; $("nogl").style.display = "grid"; throw new Error("three.js not loaded"); }
+const T = THREE;
+T.ColorManagement.legacyMode = false;
+
+let renderer;
+try {
+  renderer = new T.WebGLRenderer({ canvas: $("world"), antialias: true });
+} catch (e) { $("loading").hidden = true; $("nogl").style.display = "grid"; throw e; }
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.outputEncoding = T.sRGBEncoding;
+renderer.toneMapping = T.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(55, 1, .05, 120);
+
+/* Textures drawn at load so the prototype needs no image files. */
+const cnv = (w, h, draw) => { const c = document.createElement("canvas"); c.width = w; c.height = h; draw(c.getContext("2d"), w, h); return c; };
+const tex = (c, rx = 1, ry = rx, color = true) => { const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; if (color) t.encoding = T.sRGBEncoding; return t; };
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+
+const tileTex = tex(cnv(512, 512, (g, w) => {
+  g.fillStyle = "#cfcac3"; g.fillRect(0, 0, w, w);
+  const n = 8, s = w / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const v = 244 + Math.floor(rnd() * 8);
+    g.fillStyle = `rgb(${v},${v - 2},${v - 5})`; g.fillRect(x * s + 2, y * s + 2, s - 4, s - 4);
+  }
+}), 6, 2);
+const floorTex = tex(cnv(1024, 1024, (g, w) => {
+  g.fillStyle = "#d9d4cd"; g.fillRect(0, 0, w, w);
+  const cols = ["#c4bdb5", "#a39b93", "#eee9e3", "#c4bdb5", "#7d766f", "#d6cfc6", "#b56a5c"];
+  for (let i = 0; i < 1800; i++) {
+    g.fillStyle = cols[Math.floor(rnd() * cols.length)];
+    const x = rnd() * w, y = rnd() * w, r = 1.5 + rnd() * 4;
+    g.beginPath(); for (let k = 0; k < 5; k++) { const a = k / 5 * 6.28 + rnd(); g.lineTo(x + Math.cos(a) * r * (.6 + rnd() * .6), y + Math.sin(a) * r * (.6 + rnd() * .6)); } g.fill();
+  }
+}), 6, 6);
+const paveTex = tex(cnv(512, 512, (g, w) => {
+  g.fillStyle = "#b8b3ab"; g.fillRect(0, 0, w, w);
+  g.strokeStyle = "#8f8a83"; g.lineWidth = 3;
+  for (let i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * w / 4, 0); g.lineTo(i * w / 4, w); g.stroke(); g.beginPath(); g.moveTo(0, i * w / 4); g.lineTo(w, i * w / 4); g.stroke(); }
+  for (let i = 0; i < 4000; i++) { const v = 150 + rnd() * 60; g.fillStyle = `rgba(${v},${v},${v - 6},.35)`; g.fillRect(rnd() * w, rnd() * w, 2, 2); }
+}), 6, 3);
+const marble = (base, fat, n) => tex(cnv(256, 256, (g, w) => {
+  g.fillStyle = base; g.fillRect(0, 0, w, w);
+  g.strokeStyle = fat; g.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    g.lineWidth = 1 + rnd() * 3; g.globalAlpha = .45 + rnd() * .5;
+    g.beginPath(); let x = rnd() * w, y = rnd() * w; g.moveTo(x, y);
+    for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+}));
+const label = (text, opts = {}) => {
+  const { w = 1024, h = 256, size = 150, fg = "#fff", bg = null, weight = 800, stretch = true, sub = null } = opts;
+  return tex(cnv(w, h, (g) => {
+    if (bg) { g.fillStyle = bg; g.fillRect(0, 0, w, h); }
+    g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `${weight} ${size}px Archivo, "Arial Black", Arial, sans-serif`;
+    if ("fontStretch" in g) g.fontStretch = stretch ? "expanded" : "normal";
+    let fit = size;
+    while (g.measureText(text).width > w * .88 && fit > 10) { fit -= 4; g.font = `${weight} ${fit}px Archivo, "Arial Black", Arial, sans-serif`; }
+    g.fillText(text, w / 2, sub ? h * .42 : h / 2);
+    if (sub) { g.font = `600 ${Math.round(size * .32)}px Archivo, Arial, sans-serif`; g.fillText(sub, w / 2, h * .8); }
+  }), 1, 1);
+};
+
+const M = (color, rough = .7, extra = {}) => new T.MeshStandardMaterial({ color, roughness: rough, ...extra });
+const MAT = {
+  facade: M(0x2a2c2f, .6), facadeEdge: M(0x1a1b1d, .4, { metalness: .4 }),
+  steel: M(0xd6d9dc, .28, { metalness: .9 }), steelDark: M(0x8e9399, .35, { metalness: .85 }),
+  glass: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .04, metalness: 0, transparent: true, opacity: .18, envMapIntensity: 1.4 }),
+  tile: M(0xffffff, .35, { map: tileTex }), wall: M(0xf1ece6, .9), ceiling: M(0xf6f3ef, .95),
+  floor: M(0xffffff, .55, { map: floorTex }), pave: M(0xffffff, .9, { map: paveTex }), road: M(0x3a3b3d, .95),
+  counter: M(0x23252a, .45), oak: M(0xb98a5b, .6), marbleTop: M(0xf3f0eb, .2),
+  lamp: new T.MeshBasicMaterial({ color: 0xfff1d6 }), lampWarm: new T.MeshBasicMaterial({ color: 0xffd89c }),
+  plant: M(0x3f6b35, .8), pot: M(0x5b5148, .7),
+  lean: M(0xffffff, .5, { map: marble("#9c1e25", "#f2e4da", 26) }), lean2: M(0xffffff, .55, { map: marble("#b2373a", "#f3e6dc", 14) }),
+  pork: M(0xffffff, .5, { map: marble("#e1958b", "#f6e9e2", 10) }), fat: M(0xf0e2d6, .55), bone: M(0xefe6d6, .5),
+  skin: M(0xe6bb8a, .45), skinRaw: M(0xf0cfb5, .5), sausage: M(0xb5594c, .38), coil: M(0xc06a57, .4),
+  mince: M(0xffffff, .8, { map: marble("#a92c30", "#e8a09a", 120) }), burger: M(0xffffff, .75, { map: marble("#8f2429", "#d9837c", 90) }),
+  salami: M(0xffffff, .6, { map: marble("#8c2a2b", "#f0dfd2", 60) }), ham: M(0xe9a49a, .5), crust: M(0xc98a45, .6),
+  herb: M(0x4b7a37, .8), tray: M(0xe8eaec, .25, { metalness: .7 }), paper: M(0xf6f1e8, .9), string: M(0xe9e1d0, .9),
+  cap: M(0x1c1c1c, .4), jar: new T.MeshStandardMaterial({ color: 0xffffff, roughness: .05, transparent: true, opacity: .35 })
+};
+
+/* Reflections for steel and glass come from a small generated room, not an HDR file. */
+{
+  const env = new T.Scene();
+  env.background = new T.Color(0x8a8784);
+  const lit = new T.MeshBasicMaterial({ color: 0xffffff });
+  [[0, 6, 0, 14, .2, 3], [-6, 3, 0, .2, 2, 8], [6, 3, 0, .2, 2, 8], [0, 3, -7, 10, 2, .2]].forEach(([x, y, z, w, h, d]) => { const b = new T.Mesh(new T.BoxGeometry(w, h, d), lit); b.position.set(x, y, z); env.add(b); });
+  const pm = new T.PMREMGenerator(renderer);
+  scene.environment = pm.fromScene(env, .04).texture;
+  pm.dispose();
+}
+
+scene.background = tex(cnv(8, 512, (g, w, h) => {
+  const gr = g.createLinearGradient(0, 0, 0, h);
+  gr.addColorStop(0, "#7f95a8"); gr.addColorStop(.55, "#c9c2ba"); gr.addColorStop(1, "#e7d3bd");
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+}), 1, 1);
+scene.background.wrapS = scene.background.wrapT = T.ClampToEdgeWrapping;
+
+const add = (geo, mat, x, y, z, opt = {}) => {
+  const m = new T.Mesh(geo, mat); m.position.set(x, y, z);
+  m.castShadow = opt.cast !== false; m.receiveShadow = opt.receive !== false;
+  if (opt.ry) m.rotation.y = opt.ry; if (opt.rx) m.rotation.x = opt.rx;
+  (opt.parent || scene).add(m); return m;
+};
+const box = (w, h, d, mat, x, y, z, opt) => add(new T.BoxGeometry(w, h, d), mat, x, y, z, opt);
+
+/* Shop shell. Interior spans x -8..8, z -7..7; the front wall sits at z = 7. */
+const W = 8, DFRONT = 7, DBACK = -7, H = 3.6;
+box(60, .1, 40, MAT.road, 0, -.06, 30, { cast: false });
+box(30, .12, 8, MAT.pave, 0, -.0, 11, { cast: false });
+box(30, .16, .3, MAT.steelDark, 0, .02, 15.1, { cast: false });
+box(16, .05, 14, MAT.floor, 0, -.02, 0, { cast: false });
+add(new T.PlaneGeometry(16, 14), MAT.ceiling, 0, H, 0, { rx: Math.PI / 2, cast: false });
+add(new T.PlaneGeometry(16, H), MAT.tile, 0, H / 2, DBACK, { cast: false });
+add(new T.PlaneGeometry(14, H), MAT.tile, -W, H / 2, 0, { ry: Math.PI / 2, cast: false });
+add(new T.PlaneGeometry(14, H), MAT.tile, W, H / 2, 0, { ry: -Math.PI / 2, cast: false });
+
+const FZ = DFRONT, FD = .3;
+box(2, 6.2, FD, MAT.facade, -8.2, 3.1, FZ);
+box(2, 6.2, FD, MAT.facade, 8.2, 3.1, FZ);
+box(18.4, 3.2, FD, MAT.facade, 0, 4.6, FZ);
+box(.6, 3, FD, MAT.facade, -1.5, 1.5, FZ);
+box(.6, 3, FD, MAT.facade, 1.5, 1.5, FZ);
+box(5.4, .5, FD, MAT.facade, -4.5, .25, FZ);
+box(5.4, .5, FD, MAT.facade, 4.5, .25, FZ);
+[[-4.5, 1.75], [4.5, 1.75]].forEach(([x, y]) => { box(5.4, 2.5, .04, MAT.glass, x, y, FZ, { cast: false, receive: false }); box(.06, 2.5, .1, MAT.facadeEdge, x, y, FZ + .05); });
+box(18.4, .06, 1.4, MAT.facadeEdge, 0, 3.05, FZ + .7);
+for (let x = -6; x <= 6; x += 3) add(new T.CylinderGeometry(.09, .09, .02, 20), MAT.lampWarm, x, 3.01, FZ + .9, { cast: false });
+const sign = new T.Mesh(new T.PlaneGeometry(6.4, 1.6), new T.MeshBasicMaterial({ map: label("whittingham", { sub: "family butchers", w: 2048, h: 512, size: 300 }), transparent: true }));
+sign.position.set(0, 4.25, FZ + FD / 2 + .01); scene.add(sign);
+[-6.4, 6.4].forEach(x => { box(.8, .7, .8, MAT.pot, x, .35, FZ + 1.1); for (let i = 0; i < 9; i++) add(new T.SphereGeometry(.22 + rnd() * .12, 12, 10), MAT.plant, x + (rnd() - .5) * .6, .85 + rnd() * .5, FZ + 1.1 + (rnd() - .5) * .6); });
+
+const doors = [-1, 1].map(s => {
+  const g = new T.Group();
+  box(1.2, 2.9, .04, MAT.glass, 0, 1.45, 0, { parent: g, cast: false, receive: false });
+  box(1.2, .08, .06, MAT.steelDark, 0, .04, 0, { parent: g }); box(1.2, .08, .06, MAT.steelDark, 0, 2.86, 0, { parent: g });
+  box(.06, 2.9, .06, MAT.steelDark, s * -.57, 1.45, 0, { parent: g });
+  box(.04, .9, .08, MAT.steel, s * -.45, 1.2, .06, { parent: g });
+  g.position.set(s * .6, 0, FZ - .05); scene.add(g); return g;
+});
+
+/* Lights */
+scene.add(new T.HemisphereLight(0xfff6ea, 0x8d8478, .9));
+[[-4, -2], [4, -2]].forEach(([x, z]) => { const p = new T.PointLight(0xffe6c4, .6, 12, 2); p.position.set(x, H - .4, z); scene.add(p); });
+const key = new T.DirectionalLight(0xfff3e2, .9);
+key.position.set(5, 12, 9); key.castShadow = true;
+key.shadow.mapSize.set(1536, 1536);
+Object.assign(key.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10, near: 1, far: 40 });
+key.shadow.bias = -.0004; key.shadow.normalBias = .02;
+scene.add(key);
+for (let x = -5; x <= 5; x += 5) for (let z = -4.5; z <= 3; z += 3.75) {
+  box(1.6, .03, .3, MAT.lamp, x, H - .02, z, { cast: false, receive: false });
+}
+const porch = new T.PointLight(0xffd59a, .9, 7, 2); porch.position.set(0, 2.8, FZ + 1.2); scene.add(porch);
+
+/* Counters, built from data so new departments or products need no modelling. */
+const interactive = [];
+const productMeshes = new Map();
+const tagTex = p => label(`${p.name}`, { w: 512, h: 160, size: 44, fg: "#141312", bg: "#ffffff", stretch: false, weight: 700, sub: "from " + gbp(p.vars[0][1]) });
+
+const shape = (rx, ry, wobble = .12, n = 28) => { const s = new T.Shape(); for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2, k = 1 + Math.sin(a * 3 + rx * 9) * wobble * .5 + Math.cos(a * 2) * wobble * .3; const x = Math.cos(a) * rx * k, y = Math.sin(a) * ry * k; i ? s.lineTo(x, y) : s.moveTo(x, y); } return s; };
+const flat = (sh, depth, mats) => { const g = new T.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: depth * .35, bevelSize: depth * .5, bevelSegments: 3, curveSegments: 20 }); g.rotateX(-Math.PI / 2); return new T.Mesh(g, mats); };
+
+function makeProduct(type) {
+  const g = new T.Group();
+  const put = (m, x = 0, y = 0, z = 0, ry = 0) => { m.position.set(x, y, z); m.rotation.y += ry; m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const sph = (r, mat, sx, sy, sz) => { const m = new T.Mesh(new T.SphereGeometry(r, 32, 20), mat); m.scale.set(sx, sy, sz); return m; };
+  const herb = (x, z) => { for (let i = 0; i < 5; i++) put(sph(.018, MAT.herb, 1, .5, 1), x + (rnd() - .5) * .05, .03, z + (rnd() - .5) * .05); };
+  switch (type) {
+    case "steak": [-.1, .1].forEach((x, i) => put(flat(shape(.09, .065), .028, [MAT.lean, MAT.fat]), x, .012, i ? .02 : -.02, i * .7)); herb(.19, .08); break;
+    case "joint": { const j = put(sph(.1, MAT.lean2, 1.5, .8, 1), 0, .08); for (let k = -1; k <= 1; k++) put(new T.Mesh(new T.TorusGeometry(.095, .005, 6, 30), MAT.string), k * .07, .08, 0, Math.PI / 2).scale.set(1, .82, 1.02); herb(.18, .09); break; }
+    case "mince": put(sph(.13, MAT.mince, 1.3, .38, 1), 0, .01); herb(.16, .1); break;
+    case "chop": [-.12, 0, .12].forEach(x => { put(flat(shape(.05, .075, .2), .022, [MAT.pork, MAT.fat]), x, .012, 0, .3); const b = put(new T.Mesh(new T.CylinderGeometry(.01, .012, .09, 10), MAT.bone), x + .03, .03, -.09, 0); b.rotation.x = Math.PI / 2; }); break;
+    case "bacon": for (let i = 0; i < 5; i++) put(flat(shape(.15, .03, .05), .006, [i % 2 ? MAT.pork : MAT.lean2, MAT.fat]), 0, .008 + i * .01, -.08 + i * .04, .08); break;
+    case "bird": put(sph(.1, MAT.skin, 1.35, .85, 1), 0, .085); [-1, 1].forEach(s => { put(sph(.045, MAT.skin, 1.5, .8, 1), -.1, .06, s * .07, s * .4); put(sph(.04, MAT.skin, 1, .7, 1.4), .06, .1, s * .1); }); break;
+    case "breast": [-.08, .08].forEach((x, i) => put(sph(.07, MAT.skinRaw, 1.4, .45, 1), x, .02, i ? .02 : -.02, .5)); herb(.17, .08); break;
+    case "sausage": for (let i = 0; i < 6; i++) { const c = put(new T.Mesh(new T.CapsuleGeometry(.022, .16, 8, 14), MAT.sausage), -.13 + i * .052, .024, 0); c.rotation.x = Math.PI / 2; } break;
+    case "coil": { const c = put(new T.Mesh(new T.TorusGeometry(.09, .022, 12, 60, Math.PI * 5.2), MAT.coil), 0, .025); c.rotation.x = Math.PI / 2; c.scale.set(1, 1, 1); for (let r = 0; r < 2; r++) { const t = put(new T.Mesh(new T.TorusGeometry(.05 - r * .025, .022, 12, 40), MAT.coil), 0, .025); t.rotation.x = Math.PI / 2; } break; }
+    case "burger": [-.11, 0, .11].forEach(x => put(new T.Mesh(new T.CylinderGeometry(.05, .052, .025, 28), MAT.burger), x, .014, 0)); put(new T.Mesh(new T.BoxGeometry(.34, .002, .12), MAT.paper), 0, .002, 0); break;
+    case "salami": { const s = put(new T.Mesh(new T.CylinderGeometry(.035, .035, .2, 24), MAT.salami), -.07, .035); s.rotation.z = Math.PI / 2; for (let i = 0; i < 4; i++) { const d = put(new T.Mesh(new T.CylinderGeometry(.034, .034, .004, 24), MAT.salami), .07 + (i % 2) * .05, .004 + i * .002, -.04 + i * .025); } break; }
+    case "ham": { const h = put(sph(.1, MAT.ham, 1.3, .75, 1), 0, .07); put(new T.Mesh(new T.BoxGeometry(.2, .004, .12), MAT.ham), .14, .002, .06, .3); break; }
+    case "pie": put(new T.Mesh(new T.CylinderGeometry(.075, .085, .08, 32), MAT.crust), 0, .04); put(sph(.075, MAT.crust, 1, .25, 1), 0, .08); break;
+    case "bottle": { const pts = [[0, 0], [.04, 0], [.042, .005], [.042, .12], [.03, .15], [.014, .17], [.014, .195], [0, .195]].map(([x, y]) => new T.Vector2(x, y)); put(new T.Mesh(new T.LatheGeometry(pts, 28), M(0x5a1a12, .2)), 0, 0); put(new T.Mesh(new T.CylinderGeometry(.016, .016, .02, 20), MAT.cap), 0, .2); put(new T.Mesh(new T.CylinderGeometry(.0425, .0425, .06, 28, 1, true), MAT.paper), 0, .07); break; }
+    case "jar": put(new T.Mesh(new T.CylinderGeometry(.04, .04, .09, 28), M(0x6b4a2c, .8)), 0, .045); put(new T.Mesh(new T.CylinderGeometry(.042, .042, .1, 28, 1, true), MAT.jar), 0, .05); put(new T.Mesh(new T.CylinderGeometry(.043, .043, .025, 28), MAT.cap), 0, .11); put(new T.Mesh(new T.CylinderGeometry(.0425, .0425, .04, 28, 1, true), MAT.paper), 0, .045); break;
+  }
+  return g;
+}
+
+function placeDept(d, i) {
+  const g = new T.Group();
+  const L = 3.2;
+  if (d.wall === "left") { g.position.set(-W + .55, 0, d.z); g.rotation.y = Math.PI / 2; }
+  if (d.wall === "right") { g.position.set(W - .55, 0, d.z); g.rotation.y = -Math.PI / 2; }
+  if (d.wall === "back") { g.position.set(d.x, 0, DBACK + .55); }
+  scene.add(g);
+  const items = PRODUCTS.filter(p => p.dept === d.key);
+  const hit = [];
+  if (d.kind === "chiller") {
+    hit.push(box(L, .86, .9, MAT.counter, 0, .43, 0, { parent: g }));
+    box(L, .06, .92, MAT.steel, 0, .05, .0, { parent: g });
+    box(L, .04, .72, MAT.steel, 0, .88, .04, { parent: g });
+    box(L, .06, .3, MAT.marbleTop, 0, 1.12, -.32, { parent: g });
+    const front = box(L - .04, .5, .012, MAT.glass, 0, 1.12, .42, { parent: g, cast: false, receive: false }); front.rotation.x = -.32;
+    box(L - .04, .012, .5, MAT.glass, 0, 1.36, .12, { parent: g, cast: false, receive: false });
+    [-L / 2, L / 2].forEach(x => box(.04, .5, .9, MAT.steel, x, 1.12, 0, { parent: g }));
+    box(L - .1, .02, .04, MAT.lamp, 0, 1.345, .15, { parent: g, cast: false });
+    const n = items.length, step = (L - .2) / n;
+    items.forEach((p, k) => {
+      const x = -L / 2 + .1 + step * (k + .5);
+      box(Math.min(.62, step - .06), .03, .5, MAT.tray, x, .915, .06, { parent: g });
+      const m = makeProduct(p.type); m.position.set(x, .93, .06); m.scale.setScalar(1.35); g.add(m);
+      const tag = new T.Mesh(new T.PlaneGeometry(.34, .106), new T.MeshBasicMaterial({ map: tagTex(p) }));
+      tag.position.set(x, .945, .36); tag.rotation.x = -.9; g.add(tag);
+      m.traverse(o => { if (o.isMesh) { o.userData.pid = p.id; interactive.push(o); } });
+      productMeshes.set(p.id, m);
+    });
+  } else {
+    hit.push(box(L, 2.3, .4, MAT.oak, 0, 1.15, -.2, { parent: g }));
+    box(L, .9, .6, MAT.counter, 0, .45, .3, { parent: g });
+    [.7, 1.25, 1.8].forEach(y => box(L - .1, .03, .38, MAT.marbleTop, 0, y, -.05, { parent: g }));
+    items.forEach((p, k) => {
+      const shelf = [.7, 1.25, 1.8][k % 3], col = Math.floor(k / 3);
+      for (let r = 0; r < 4; r++) {
+        const m = makeProduct(p.type); m.position.set(-1.25 + col * 1.4 + r * .16, shelf + .015, -.02); m.scale.setScalar(1.2); g.add(m);
+        m.traverse(o => { if (o.isMesh) { o.userData.pid = p.id; interactive.push(o); } });
+        if (!r) productMeshes.set(p.id, m);
+      }
+    });
+  }
+  hit.forEach(m => { m.userData.dept = i; interactive.push(m); });
+  const s = new T.Mesh(new T.PlaneGeometry(2.2, .44), new T.MeshBasicMaterial({ map: label(d.name, { w: 1024, h: 204, size: d.name.length > 12 ? 92 : 120, bg: "#141312" }) }));
+  s.position.set(0, 2.72, .05); g.add(s); s.userData.dept = i; interactive.push(s);
+  [-.9, .9].forEach(x => box(.012, .86, .012, MAT.facadeEdge, x, 3.17, .05, { parent: g, cast: false }));
+  const shelf = d.kind === "shelf";
+  const stand = new T.Vector3(0, 1.62, shelf ? 3.0 : 2.15).applyMatrix4(g.matrixWorld.compose(g.position, g.quaternion, g.scale));
+  const look = new T.Vector3(0, shelf ? 1.2 : .95, .05).applyMatrix4(g.matrixWorld);
+  d.stand = stand; d.look = look;
+}
+DEPTS.forEach(placeDept);
+
+
+/* Camera rig: position plus yaw/pitch, so dragging, walking and tweened moves share one state. */
+const cam = { pos: new T.Vector3(0, 1.62, 19.5), yaw: 0, pitch: .06 };
+const dirOf = (yaw, pitch) => new T.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+const anglesTo = (from, to) => { const d = to.clone().sub(from); return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.atan2(d.y, Math.hypot(d.x, d.z)) }; };
+const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+const tweens = [];
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const tween = (dur, fn) => new Promise(res => { if (reduce || dur <= 0) { fn(1); res(); return; } tweens.push({ t: 0, dur, fn, res }); });
+const flyTo = (pos, look, dur = 1.8) => {
+  const p0 = cam.pos.clone(), a0 = { yaw: cam.yaw, pitch: cam.pitch }, a1 = anglesTo(pos, look);
+  const dy = wrap(a1.yaw - a0.yaw);
+  return tween(dur, k => { const e = ease(k); cam.pos.lerpVectors(p0, pos, e); cam.yaw = a0.yaw + dy * e; cam.pitch = a0.pitch + (a1.pitch - a0.pitch) * e; });
+};
+
+let mode = "outside", busy = false, current = -1;
+const FLOOR_POS = new T.Vector3(0, 1.65, 5.4), FLOOR_LOOK = new T.Vector3(0, 1.25, -4);
+const setPanels = () => {
+  document.body.classList.toggle("inside", mode !== "outside");
+  $("intro").classList.toggle("hide", mode !== "outside" || busy);
+  $("floor").classList.toggle("hide", mode !== "floor" || busy);
+  $("counter").classList.toggle("hide", mode !== "counter" || busy);
+};
+
+$("chips").innerHTML = DEPTS.map((d, i) => `<button type="button" data-i="${i}">${d.name}</button>`).join("");
+$("chips").addEventListener("click", e => { const b = e.target.closest("button"); if (b) goCounter(+b.dataset.i); });
+
+async function enterShop() {
+  if (busy) return; busy = true; setPanels();
+  await flyTo(new T.Vector3(0, 1.62, 11.5), new T.Vector3(0, 1.5, FZ), 1.6);
+  await tween(1.1, k => { const e = ease(k); doors[0].position.x = -.6 - 1.15 * e; doors[1].position.x = .6 + 1.15 * e; renderer.shadowMap.needsUpdate = true; });
+  await flyTo(new T.Vector3(0, 1.62, 7.6), new T.Vector3(0, 1.4, 0), 1.3);
+  await flyTo(FLOOR_POS, FLOOR_LOOK, 1.4);
+  mode = "floor"; busy = false; setPanels();
+}
+async function goCounter(i) {
+  if (busy) return; closeProduct();
+  const d = DEPTS[i]; current = i; busy = true; mode = "counter"; setPanels();
+  const tall = innerWidth / innerHeight < .8;
+  const stand = tall ? d.look.clone().add(d.stand.clone().sub(d.look).multiplyScalar(1.45)) : d.stand;
+  await flyTo(stand, d.look, 1.9);
+  busy = false;
+  $("ctitle").textContent = d.name;
+  const items = PRODUCTS.filter(p => p.dept === d.key);
+  $("csub").textContent = `${items.length} on the counter today. Click one on the counter or in the list.`;
+  $("clist").innerHTML = items.map(p => `<li><button type="button" data-p="${p.id}"><b>${p.name}<small>${p.desc}</small></b><span>from ${gbp(p.vars[0][1])}</span></button></li>`).join("");
+  setPanels();
+}
+async function backToFloor() {
+  if (busy) return; closeProduct(); busy = true; setPanels();
+  await flyTo(FLOOR_POS, FLOOR_LOOK, 1.6);
+  mode = "floor"; busy = false; current = -1; setPanels();
+}
+$("enter").addEventListener("click", enterShop);
+$("backFloor").addEventListener("click", backToFloor);
+$("clist").addEventListener("click", e => { const b = e.target.closest("button"); if (b) openProduct(+b.dataset.p); });
+
+/* Look around by dragging; walk with arrow keys or WASD on the shop floor. */
+const canvas = $("world");
+let drag = null, moved = 0;
+canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY }; moved = 0; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", e => {
+  if (drag && mode !== "outside" && !busy) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
+    cam.yaw += dx * .0035; cam.pitch = Math.max(-.6, Math.min(.5, cam.pitch + dy * .0028));
+    drag = { x: e.clientX, y: e.clientY };
+  }
+  hover(e);
+});
+canvas.addEventListener("pointerup", e => { if (drag && moved < 6) pick(e); drag = null; });
+const keys = new Set();
+addEventListener("keydown", e => {
+  if (e.key === "Escape") { if (!$("product").classList.contains("hide")) closeProduct(); else if (mode === "counter") backToFloor(); return; }
+  if (/Arrow|^[wasd]$/i.test(e.key) && mode === "floor" && !busy && !/INPUT|BUTTON/.test(document.activeElement.tagName)) { keys.add(e.key.toLowerCase()); e.preventDefault(); }
+});
+addEventListener("keyup", e => keys.delete(e.key.toLowerCase()));
+
+const ray = new T.Raycaster(), ndc = new T.Vector2();
+const hitAt = e => { ndc.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); return ray.intersectObjects(interactive, false)[0]; };
+let hovered = null;
+function hover(e) {
+  if (mode === "outside" || busy || drag) { $("tip").hidden = true; canvas.style.cursor = "default"; return; }
+  const h = hitAt(e), tip = $("tip");
+  if (h && h.object.userData.pid !== undefined && mode === "counter") { const p = PRODUCTS[h.object.userData.pid]; tip.textContent = `${p.name}  ${gbp(p.vars[0][1])}`; }
+  else if (h && (h.object.userData.dept !== undefined || h.object.userData.pid !== undefined)) { const i = h.object.userData.dept ?? DEPTS.findIndex(d => d.key === PRODUCTS[h.object.userData.pid].dept); tip.textContent = `${DEPTS[i].name}: walk over`; }
+  else { tip.hidden = true; canvas.style.cursor = mode === "outside" ? "default" : "grab"; setHover(null); return; }
+  tip.hidden = false; tip.style.left = e.clientX + "px"; tip.style.top = e.clientY + "px"; canvas.style.cursor = "pointer";
+  setHover(h.object.userData.pid !== undefined && mode === "counter" ? productMeshes.get(h.object.userData.pid) : null);
+}
+function setHover(g) { if (hovered === g) return; if (hovered) hovered.userData.lift = 0; hovered = g; if (g) g.userData.lift = 1; }
+function pick(e) {
+  if (mode === "outside" || busy) return;
+  const h = hitAt(e); if (!h) return;
+  const u = h.object.userData;
+  if (u.pid !== undefined) { const di = DEPTS.findIndex(d => d.key === PRODUCTS[u.pid].dept); if (mode === "counter" && di === current) openProduct(u.pid); else goCounter(di); }
+  else if (u.dept !== undefined) goCounter(u.dept);
+}
+
+/* Product viewer: a second small renderer with the same model, turned by dragging. */
+const tr = new T.WebGLRenderer({ canvas: $("turn"), antialias: true });
+tr.setPixelRatio(Math.min(devicePixelRatio, 2)); tr.outputEncoding = T.sRGBEncoding; tr.toneMapping = T.ACESFilmicToneMapping; tr.shadowMap.enabled = true;
+const ts = new T.Scene(); ts.background = new T.Color(0xf4ede8); ts.environment = scene.environment;
+ts.add(new T.HemisphereLight(0xffffff, 0xcdb8ad, .8));
+const tl = new T.DirectionalLight(0xffffff, 1.1); tl.position.set(1, 3, 2); tl.castShadow = true; tl.shadow.mapSize.set(1024, 1024); ts.add(tl);
+const tground = new T.Mesh(new T.CircleGeometry(1.2, 48), new T.ShadowMaterial({ opacity: .16 })); tground.rotation.x = -Math.PI / 2; tground.receiveShadow = true; ts.add(tground);
+const tplate = new T.Mesh(new T.CylinderGeometry(.34, .34, .015, 64), MAT.tray); tplate.position.y = .0075; tplate.receiveShadow = true; ts.add(tplate);
+const tcam = new T.PerspectiveCamera(32, 1, .01, 20); tcam.position.set(0, .48, .82); tcam.lookAt(0, .06, 0);
+let tmodel = null, tspin = 0, tdrag = null, sel = null, selVar = 0;
+$("turn").addEventListener("pointerdown", e => { tdrag = e.clientX; $("turn").setPointerCapture(e.pointerId); });
+$("turn").addEventListener("pointermove", e => { if (tdrag !== null) { tspin += (e.clientX - tdrag) * .012; tdrag = e.clientX; } });
+$("turn").addEventListener("pointerup", () => { tdrag = null; });
+
+function openProduct(id) {
+  const p = PRODUCTS[id]; sel = p; selVar = 0;
+  if (tmodel) ts.remove(tmodel);
+  tmodel = makeProduct(p.type);
+  const bb = new T.Box3().setFromObject(tmodel), size = bb.getSize(new T.Vector3());
+  const k = .46 / Math.max(size.x, size.z, size.y * 1.6);
+  tmodel.scale.setScalar(k); tmodel.position.y = .016 - bb.min.y * k;
+  const pivot = new T.Group(); pivot.add(tmodel); tmodel = pivot; ts.add(tmodel);
+  tcam.lookAt(0, .016 + size.y * k * .45, 0);
+  $("ptitle").textContent = p.name; $("pdesc").textContent = p.desc;
+  $("pvars").innerHTML = p.vars.map(([v], i) => `<button type="button" data-v="${i}" aria-pressed="${i === 0}">${v}</button>`).join("");
+  $("pprice").textContent = gbp(p.vars[0][1]);
+  $("product").classList.remove("hide");
+  sizeTurn();
+}
+function closeProduct() { $("product").classList.add("hide"); sel = null; }
+$("closeP").addEventListener("click", closeProduct);
+$("pvars").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; selVar = +b.dataset.v; [...$("pvars").children].forEach(c => c.setAttribute("aria-pressed", String(c === b))); $("pprice").textContent = gbp(sel.vars[selVar][1]); });
+let basket = 0, toastT;
+$("add").addEventListener("click", () => {
+  if (!sel) return; basket++; $("count").textContent = basket;
+  const t = $("toast"); t.textContent = `Added ${sel.name}, ${sel.vars[selVar][0]}`; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2200);
+});
+$("basketBtn").addEventListener("click", () => { const t = $("toast"); t.textContent = basket ? `${basket} item${basket > 1 ? "s" : ""} in the basket` : "The basket is empty"; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 1800); });
+function sizeTurn() { const c = $("turn"), w = c.clientWidth, h = c.clientHeight; if (!w || !h) return; tr.setSize(w, h, false); tcam.aspect = w / h; tcam.updateProjectionMatrix(); }
+
+let shift = 0, shiftGoal = 0;
+function frameView() {
+  const w = innerWidth, h = innerHeight, tall = w <= 700;
+  if (Math.abs(shift) > .5) camera.setViewOffset(w, h, tall ? 0 : -shift, tall ? shift : 0, w, h); else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+}
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w / h < .8 ? 72 : w / h < 1.3 ? 62 : 52;
+  frameView(); sizeTurn();
+}
+addEventListener("resize", resize); resize();
+
+const clock = new T.Clock();
+const fwd = new T.Vector3(), right = new T.Vector3();
+function frame() {
+  const dt = Math.min(clock.getDelta(), .2), t = clock.elapsedTime;
+  for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; const k = Math.min(1, tw.t / tw.dur); tw.fn(k); if (k === 1) { tweens.splice(i, 1); tw.res(); } }
+  if (mode === "floor" && !busy && keys.size) {
+    fwd.set(-Math.sin(cam.yaw), 0, -Math.cos(cam.yaw)); right.set(-fwd.z, 0, fwd.x);
+    const sp = 2.4 * dt;
+    if (keys.has("w") || keys.has("arrowup")) cam.pos.addScaledVector(fwd, sp);
+    if (keys.has("s") || keys.has("arrowdown")) cam.pos.addScaledVector(fwd, -sp);
+    if (keys.has("a")) cam.pos.addScaledVector(right, -sp);
+    if (keys.has("d")) cam.pos.addScaledVector(right, sp);
+    if (keys.has("arrowleft")) cam.yaw += 1.6 * dt;
+    if (keys.has("arrowright")) cam.yaw -= 1.6 * dt;
+    cam.pos.x = Math.max(-5.6, Math.min(5.6, cam.pos.x)); cam.pos.z = Math.max(-4.6, Math.min(6.4, cam.pos.z));
+  }
+  shiftGoal = mode !== "counter" ? 0 : innerWidth > 700 ? Math.min(220, innerWidth * .17) : innerHeight * .24;
+  if (Math.abs(shiftGoal - shift) > .5) { shift += (shiftGoal - shift) * Math.min(1, dt * 4); frameView(); }
+  const sway = mode === "outside" && !busy && !reduce ? Math.sin(t * .3) * .03 : 0;
+  camera.position.copy(cam.pos);
+  camera.lookAt(cam.pos.clone().add(dirOf(cam.yaw + sway, cam.pitch)));
+  productMeshes.forEach(g => { const target = g.userData.lift ? .03 : 0; g.position.y += (((g.userData.base ??= g.position.y) + target) - g.position.y) * .2; });
+  renderer.render(scene, camera);
+  if (sel && tmodel) { if (tdrag === null && !reduce) tspin += dt * .5; tmodel.rotation.y = tspin; tr.render(ts, tcam); }
+  requestAnimationFrame(frame);
+}
+cam.yaw = anglesTo(cam.pos, new T.Vector3(0, 2.2, FZ)).yaw; cam.pitch = anglesTo(cam.pos, new T.Vector3(0, 2.2, FZ)).pitch;
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { $("loading").hidden = true; });
+setPanels();
+renderer.shadowMap.needsUpdate = true;
+frame();
+}
+</script>
+</body>
+</html>
