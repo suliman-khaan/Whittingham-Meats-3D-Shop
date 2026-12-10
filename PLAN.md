@@ -225,6 +225,92 @@ If an engineer uses AI tooling while working, its settings must disable attribut
 
 ---
 
+## 4A. Visitor journey (agreed direction)
+
+Working prototype: `design/shop-prototype.html`. Open it in a browser with internet access.
+
+1. **Storefront.** The visitor lands outside the shop. In production this is a short video of the shop front (filmed or rendered), with the headline and two buttons over it: "Enter the shop" and "Shop the list".
+2. **Doors open, walk in.** "Enter the shop" plays the last part of the video: the doors slide open and the camera moves through them. On the final frame the video hands over to the live 3D shop at exactly the same camera position, so the visitor never sees a cut.
+3. **Shop floor (3D).** The visitor stands inside the shop with every counter in view. They can drag to look around, or walk with the arrow keys or WASD. Department buttons along the bottom act as shortcuts.
+4. **Walk to a counter.** Clicking a counter, its hanging sign or a department button walks the camera to stand in front of that counter.
+5. **Products on the counter.** The counter fills with that department's products, laid out on trays with price tickets. These are placed from catalogue data, not modelled into the scene. A side panel (a bottom sheet on phones) lists the same products.
+6. **Product view.** Clicking a product on the counter or in the list opens a 3D viewer the visitor can turn, with pack sizes, price and "Add to basket".
+7. **Back to the floor, or check out.** Escape or the back button returns to the shop floor. The basket goes to Shopify checkout as planned.
+
+Every step has a plain 2D equivalent ("Shop the list"). The 3D is never the only way to buy.
+
+### 4A.1 How the products get onto the counters
+
+- Each product carries two extra fields in Shopify: **department** (from its collection) and **model type** (a product metafield such as `custom.model_type`: steak, chop, joint, mince, sausage, burger, bird, bacon, deli, bottle, jar).
+- The 3D shop has named empty slots on every counter (`SLOT_beef_01`, `SLOT_beef_02`, ...). At runtime the app fills the slots in order with that department's in-stock products, using a shared model for each model type.
+- Adding a product in Shopify with the right collection and model type makes it appear on the right counter with no code or 3D work. Sold-out products drop off the counter automatically.
+- Hero products can later get their own scanned 3D model; the model type then points to that file instead.
+
+### 4A.2 Assets needed and how to make them
+
+**A. Storefront video (the hero).** Two options, in order of preference:
+
+1. **Filmed (best, and honest).** Film the real shop front on a gimbal or slider: a slow 6 to 8 second push towards the door, doors opening at the end. Shoot early morning in clean light, in 4K. Deliver both landscape (16:9) and portrait (9:16). The last frame must be locked off, with no movement, so the 3D handover is seamless.
+2. **Rendered from our 3D model.** Once the shop is modelled, render the same move in Blender. It's guaranteed to match the 3D shop exactly, at the cost of render time rather than a shoot.
+
+If the client wants a mood film before either exists, this prompt works in AI video tools such as Veo, Runway, Kling or Sora. Use it for a concept or pitch only, never as the live site's footage:
+
+```
+Slow cinematic dolly shot towards the front of a modern independent butcher's shop
+on a quiet UK high street, early morning, soft overcast daylight. Charcoal-grey
+shopfront with large clean glass windows and a pair of glass sliding doors in the
+centre. Above the windows, a simple illuminated sign with the word "whittingham" in
+white lowercase sans-serif and "family butchers" underneath. Through the glass:
+a bright interior with white tiled walls, terrazzo floor and dark display counters
+with stainless steel trays, warm ceiling lights. Two planters with clipped shrubs
+either side of the door. The camera moves steadily at walking height straight
+towards the doors; in the last two seconds the glass doors slide open. Photographic,
+natural colour, 35mm lens, shallow depth of field, no people, no text overlays,
+no logos other than the shop sign. 8 seconds, 16:9.
+```
+
+**B. The shop interior (the walkable 3D part).** This must be real 3D. A video can't be walked around. Options, in order of preference:
+
+1. **Modelled from the real shop.** The client sends photos and a phone video walk-through of the actual shop, with measurements. A 3D artist builds it in Blender with **all counters, shelves and trays empty**, adds the named product slots and bakes the lighting, then exports to glTF. This is what Section 6 assumes.
+2. **Scanned from the real shop (most photorealistic).** Film a slow walk-through on a phone with the counters emptied or covered, then turn it into a Gaussian splat scene (Postshot, Polycam or Luma). It looks photographic, and products are placed on top as 3D models. It's heavier to load and needs invisible proxy shapes for clicking, so it's a decision to make in Phase 0.
+3. **Designed from scratch**, if there is no physical shop or it doesn't suit the brand. Same pipeline as option 1, working from a design brief instead of photos.
+
+If the client's existing photos show full counters, this inpainting prompt (Photoshop Generative Fill, or any image editor with AI fill) produces clean reference images for the 3D artist:
+
+```
+Remove every product from the display counters and shelves: all meat, trays of
+food, sausages, jars, bottles, price tickets, labels and any people. Keep the
+counters, glass, empty stainless steel trays, shelving, tiles, floor, ceiling,
+lights and signage exactly as they are, with the same perspective and lighting.
+The result should look like the same shop photographed just before opening, with
+clean, empty counters.
+```
+
+And for an empty-shop concept image before any photos exist:
+
+```
+Interior of a modern independent butcher's shop, photographed from the entrance at
+eye level, wide lens. White square tiled walls, pale terrazzo floor, warm linear
+ceiling lights. A U-shaped run of dark charcoal refrigerated display counters with
+curved glass fronts and empty stainless steel trays along the left wall, back wall
+and right wall; a light oak shelving unit on the right for sauces and rubs, empty.
+Black hanging department signs above each counter, without text. Clean, bright,
+calm, premium, realistic architectural photography, no people, no products,
+no text.
+```
+
+**C. Product models.** One reusable model per model type to start (around 11), made from real reference photos of the client's own cuts. A few hero products (rib-eye, a roasting joint) can be photogrammetry-scanned later for realism. Every model is under 150 KB as GLB with KTX2 textures.
+
+### 4A.3 What we need from the client for this
+
+- Photos (and ideally a phone video) of the real shop front and interior, with rough measurements.
+- Permission to film the shop front, or a decision to render it instead.
+- Agreement on the 3D shop option (modelled, scanned or designed).
+- The department list and which products go on which counter.
+- Clean product photos of each model type, for the 3D artist.
+
+---
+
 ## 5. Page-by-page specification
 
 Every page spec covers: purpose, layout, behaviour, states, data, performance budget, accessibility, and done criteria. "States" always means loading, empty, error and success are designed, not left to defaults.
@@ -254,7 +340,7 @@ Every page spec covers: purpose, layout, behaviour, states, data, performance bu
 
 **Done when:** both paths work on desktop, iOS Safari and Android Chrome; reduced-motion path verified; Lighthouse CI passes the budget.
 
-**Design concept:** `design/hero-concept.html` (development only). Needs client sign-off before Phase 2 starts.
+**Design concept:** superseded by the full-journey prototype in Section 4A (`design/shop-prototype.html`). `design/hero-concept.html` is kept as an earlier, rejected direction.
 
 #### 5.1.1 Reference site: what we take and what we don't
 
