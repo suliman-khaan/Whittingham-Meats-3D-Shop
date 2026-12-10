@@ -1,0 +1,26 @@
+name: release-guard
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  no-development-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Fail if development-only paths are on main
+        run: |
+          git fetch --quiet origin development
+          found=0
+          for path in $(git show origin/development:.release-exclude | sed -e 's/#.*//' -e '/^[[:space:]]*$/d'); do
+            if [ -e "$path" ]; then
+              echo "::error::$path must not be on main"
+              found=1
+            fi
+          done
+          exit $found

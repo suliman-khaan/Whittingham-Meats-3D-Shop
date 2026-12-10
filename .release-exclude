@@ -1,0 +1,7 @@
+# Paths that live on development only and are removed when promoting to main.
+PLAN.md
+CLAUDE.md
+.claude
+.githooks
+.github/workflows/commit-guard.yml
+.release-exclude
