@@ -5,3 +5,4 @@ CLAUDE.md
 .githooks
 .github/workflows/commit-guard.yml
 .release-exclude
+design

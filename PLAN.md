@@ -254,6 +254,37 @@ Every page spec covers: purpose, layout, behaviour, states, data, performance bu
 
 **Done when:** both paths work on desktop, iOS Safari and Android Chrome; reduced-motion path verified; Lighthouse CI passes the budget.
 
+**Design concept:** `design/hero-concept.html` (development only). Needs client sign-off before Phase 2 starts.
+
+#### 5.1.1 Reference site: what we take and what we don't
+
+Reference: Roji Denki 3D store (live demo 3d-shop-react-app.msrbuilds.com, repo msrbuilds/roji-denki-3d-store), reviewed 10 Dec 2026.
+
+- **Their stack:** React 18, plain Three.js r149 (no R3F), GSAP, React Router 6, Vite, JavaScript. No backend, cart in localStorage, demo checkout, no tests or linting. All geometry is procedural and all textures are drawn to canvas at runtime; no model files. One ~280 KB gz JS bundle, not code-split.
+- **Licence:** the repo has no licence file, so all rights are reserved. Ideas only. No code, textures, copy or assets are copied.
+
+| Take the idea | Our version |
+|---|---|
+| HTML hero text and buttons layered over the canvas, so text paints first | Same, plus a static shop-front poster under it until the canvas is ready |
+| Scroll / swipe / arrow keys move the camera along a fixed path | Counter-to-counter rail from Section 5.2; also works with keyboard and touch |
+| Auto-walk tour that pauses at each department and yields when the visitor scrolls | Our guided tour; never auto-starts under reduced motion |
+| Canvas-drawn details (price tickets, signs) instead of image files | Use for small details only; main shop uses optimised Blender GLBs with baked lighting |
+| Single bundle | Not copied: 3D is a lazy chunk; catalog and checkout never load Three.js |
+| Neon night-time look | Not copied: daylight tile, butcher block, enamel and paper (Section 7) |
+
+#### 5.1.2 Hero build order
+
+1. Branch `page/hero` from `development`.
+2. Static hero first: headline, one line of shop-voice copy, "Walk into the shop" and "Browse the counter", shop-front poster. Must be fast and work with JS off before any 3D exists.
+3. Device tier check (`detect-gpu`); tier 0 swaps "Walk into the shop" for "Browse the counter".
+4. After idle, prefetch the shop-front GLB and the 3D chunk.
+5. Crossfade poster to canvas at the identical camera pose, then a GSAP push through the door (about 1.5 s), skippable, instant cut under reduced motion.
+6. Below the fold: featured cuts live from Shopify, the seven departments, hours and delivery, provenance; all prerendered.
+7. Budget checks (LCP, CLS, route JS), keyboard run-through, real iPhone and Android tests.
+8. UI gate on staging, code gate review, merge to `development`.
+
+Blocker before step 2: a real shop-front photo from the client, or approval to use a render of our scene as the poster.
+
 ### 5.2 Shop interior (3D) — `/shop` and `/shop/:department`
 
 **Purpose:** The signature experience. Walk the shop, look at seven department counters, click products on display.
