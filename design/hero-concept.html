@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Whittingham hero concept</title>
+<meta name="claude:search" content="Design concept for the front page of a 3D online butcher shop. Shows the hero with an illustrated shop front, the walk-in transition, this week's counter as paper price tickets on a butcher block, the department list and opening hours. Looks like a traditional high street butcher: red and white awning, white tiles, gold signwriting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Libre+Franklin:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a high street butcher's front page, confident and warm
+   IDEA the shop front itself: fascia signwriting, striped awning, tickets on the block
+   PICTURE illustrated shop front, full width, which the visitor walks into
+   COLOUR pure white tile, butcher red, ink black, gold leaf for lettering, block wood
+   TYPE Alfa Slab One (fascia lettering) + Libre Franklin (text)
+   LAYOUT laptop: title row over a full-bleed shop front; phone: title, buttons, shop front */
+:root{color-scheme:light;--bg:#fff;--ink:#161412;--mute:#5d5852;--red:#c8102e;--red-deep:#7d0f1c;--gold:#e2b450;--wood:#b98a55;--wood-dark:#8e6436;--line:#d9d4cd;--stone:#d3cdc4}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",Arial,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.slab{font-family:"Alfa Slab One",Georgia,serif;font-weight:400}
+.note{background:var(--ink);color:#fff;font-size:13px;padding:8px max(5vw,16px);text-align:left}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px max(5vw,16px);border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.mark b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:24px;color:var(--red)}
+.mark span{font-size:13px;color:var(--mute)}
+nav{display:flex;gap:clamp(12px,2.4vw,28px);flex-wrap:wrap;font-size:15px;font-weight:500}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline;text-underline-offset:4px}
+.basket{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:6px 12px;text-decoration:none;font-weight:500}
+.basket i{font-style:normal;background:var(--red);color:#fff;font-size:13px;line-height:20px;min-width:20px;text-align:center}
+.intro{display:grid;gap:20px 48px;align-items:end;padding-bottom:28px}
+@media(min-width:900px){.intro{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+h1{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(38px,5.6vw,72px);line-height:1.05;letter-spacing:-.01em;margin:0}
+.intro p{margin:0 0 18px;font-size:17px;max-width:40ch}
+.ctas{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font:700 16px/1 "Libre Franklin",Arial,sans-serif;padding:16px 22px;border:2px solid var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;min-height:48px}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.go:hover{background:var(--red-deep);border-color:var(--red-deep)}
+.btn.alt{background:#fff;color:var(--ink)}
+.btn.alt:hover{background:var(--ink);color:#fff}
+.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+.stage{position:relative;height:clamp(340px,58vh,640px);overflow:hidden;background:#9b5b45;border-block:1px solid var(--ink)}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;transform-origin:50% 72%;transition:transform 1.5s cubic-bezier(.6,0,.2,1)}
+.stage.in>svg{transform:scale(7)}
+.inside{position:absolute;inset:0;display:grid;place-items:center;background:#f6e3bd;opacity:0;pointer-events:none;transition:opacity .5s ease 1.1s;padding:16px}
+.stage.in .inside{opacity:1;pointer-events:auto}
+.inside div{max-width:460px;background:#fff;border:1px solid var(--ink);padding:24px}
+.inside h3{margin:0 0 8px;font-size:24px}
+.inside p{margin:0 0 16px}
+@media(max-width:600px){
+  header.top{padding:10px 16px;gap:10px}
+  nav{font-size:14px;gap:14px}
+  .basket{padding:4px 10px}
+  .intro{padding-top:4px;padding-bottom:20px;gap:14px}
+  main>.band:first-child{padding-top:20px}
+  .intro p{font-size:16px;margin-bottom:14px}
+  .btn{padding:14px 18px}
+  .hint{display:none}
+  .stage{height:300px}
+}
+@media(prefers-reduced-motion:reduce){.stage>svg,.inside{transition:none}}
+.block{background:var(--wood);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 23px,rgba(255,255,255,.06) 23px 25px,transparent 25px 61px)}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+h2{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(28px,3.4vw,44px);line-height:1.05;margin:0}
+.block h2,.block .row a{color:#fff}
+.block .row a{font-weight:700}
+.tickets{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+@media(min-width:420px){.tickets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:700px){.tickets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.tickets{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ticket{background:#fff;padding:22px 16px 16px;position:relative;border-top:6px solid var(--red)}
+.ticket:nth-child(odd){transform:rotate(-1.2deg)}
+.ticket:nth-child(even){transform:rotate(.9deg)}
+.ticket::before{content:"";position:absolute;top:8px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--wood-dark)}
+.ticket h3{font-size:17px;margin:6px 0 4px;line-height:1.25}
+.ticket p{font-size:14px;color:var(--mute);margin:0 0 14px}
+.ticket .price{font-family:"Alfa Slab One",Georgia,serif;font-size:32px;color:var(--red);line-height:1;white-space:nowrap}
+.ticket .per{font-size:13px;color:var(--mute)}
+.ticket button{margin-top:14px;width:100%;font:700 15px "Libre Franklin",Arial,sans-serif;background:#fff;border:1px solid var(--ink);padding:10px;min-height:44px;cursor:pointer}
+.ticket button:hover{background:var(--ink);color:#fff}
+.depts{background:var(--red);color:#fff}
+.depts h2{margin-bottom:8px}
+.depts .lede{margin:0 0 28px;max-width:56ch}
+.dlist{display:flex;flex-wrap:wrap;gap:14px 40px;list-style:none;margin:0;padding:0}
+.dlist a{text-decoration:none;display:block}
+.dlist b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:clamp(26px,3.2vw,40px);line-height:1.1;display:block}
+.dlist span{font-size:14px;opacity:.85}
+.dlist a:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.flow{display:grid;gap:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.frame{aspect-ratio:16/10;border:1px solid var(--ink);overflow:hidden;background:#9b5b45}
+.frame svg{width:100%;height:100%;display:block}
+.flow h3{font-size:18px;margin:14px 0 4px}
+.flow p{margin:0;color:var(--mute);font-size:15px}
+.visit{display:grid;gap:32px 64px}
+@media(min-width:800px){.visit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.hours{display:grid;grid-template-columns:max-content 1fr;gap:10px 28px;margin:16px 0 0;font-size:17px}
+.hours dt{font-weight:700}
+.hours dd{margin:0;white-space:nowrap}
+.visit p{margin:16px 0 0;max-width:52ch}
+footer{background:var(--ink);color:#fff}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:baseline}
+footer b{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;font-size:28px;color:var(--gold)}
+footer p{margin:0;font-size:14px;opacity:.85}
+</style>
+</head>
+<body>
+<div class="note">Design concept for client review. The shop front is an illustration standing in for a photo or 3D render; products, prices, hours and contact details are samples.</div>
+
+<header class="top">
+  <a class="mark" href="#"><b>Whittingham</b><span>Family butchers</span></a>
+  <nav aria-label="Main">
+    <a href="#walk">The shop</a>
+    <a href="#counter">Counter</a>
+    <a href="#departments">Departments</a>
+    <a href="#visit">Visit &amp; delivery</a>
+  </nav>
+  <a class="basket" href="#">Basket <i>0</i></a>
+</header>
+
+<main>
+  <section class="band" aria-labelledby="hero-title">
+    <div class="wrap intro">
+      <h1 id="hero-title">Cut this morning. On your table tomorrow.</h1>
+      <div>
+        <p>Walk round our counter in 3D and pick what you fancy, or go straight to the full list. Order by 2pm for next-day delivery.</p>
+        <div class="ctas">
+          <button class="btn go" id="walk" type="button">Walk into the shop</button>
+          <a class="btn alt" href="#counter">Browse the counter</a>
+        </div>
+        <div class="hint">Older phone or no 3D? The counter list has every cut.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 1600 720" preserveAspectRatio="xMidYMax slice" role="img" aria-label="The Whittingham shop front: red fascia with gold lettering, striped awning, two display windows and an open door">
+      <use href="#shop"/>
+    </svg>
+    <div class="inside" aria-live="polite">
+      <div>
+        <h3>The 3D shop takes over here</h3>
+        <p>In the build, the camera carries on through the door and stops at the first counter. Visitors who prefer less motion get a straight cut instead.</p>
+        <button class="btn alt" id="back" type="button">Back to the street</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="band block" id="counter" aria-labelledby="counter-title">
+    <div class="wrap">
+      <div class="row">
+        <h2 id="counter-title">On the counter this week</h2>
+        <a href="#">See all 96 cuts</a>
+      </div>
+      <div class="tickets" id="tickets"></div>
+    </div>
+  </section>
+
+  <section class="band depts" id="departments" aria-labelledby="dept-title">
+    <div class="wrap">
+      <h2 id="dept-title">Seven counters, one shop</h2>
+      <p class="lede">Each department is its own counter in the 3D shop and its own page in the list. Click one to go straight there.</p>
+      <ul class="dlist" id="dlist"></ul>
+    </div>
+  </section>
+
+  <section class="band" aria-labelledby="flow-title">
+    <div class="wrap">
+      <div class="row"><h2 id="flow-title">What happens when someone clicks Walk in</h2></div>
+      <div class="flow">
+        <div>
+          <div class="frame"><svg viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><use href="#shop" y="280"/></svg></div>
+          <h3>The page opens on the shop front</h3>
+          <p>A still picture of the shop loads first, so the page is readable in about two seconds even on a phone.</p>
+        </div>
+        <div>
+          <div class="frame"><svg viewBox="440 230 720 450" aria-hidden="true"><use href="#shop"/></svg></div>
+          <h3>The picture comes to life</h3>
+          <p>The 3D shop loads quietly in the background and swaps in at exactly the same angle, so nobody sees a jump.</p>
+        </div>
+        <div>
+          <div class="frame"><svg viewBox="730 400 140 88" aria-hidden="true"><use href="#shop"/></svg></div>
+          <h3>Through the door to the counters</h3>
+          <p>The camera walks through the door in about a second and a half. Visitors can skip it, and it never plays for people who have reduced motion switched on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="visit" aria-labelledby="visit-title" style="border-top:1px solid var(--line)">
+    <div class="wrap visit">
+      <div>
+        <h2 id="visit-title">Come and see us</h2>
+        <dl class="hours">
+          <dt>Tuesday to Friday</dt><dd>8:00 to 17:30</dd>
+          <dt>Saturday</dt><dd>7:30 to 16:00</dd>
+          <dt>Sunday and Monday</dt><dd>Closed</dd>
+        </dl>
+      </div>
+      <div>
+        <h2>Delivery</h2>
+        <p>Packed cold in recyclable insulated boxes and delivered next day across the local area. Order by 2pm, Tuesday to Friday. Free over £50.</p>
+        <p>Not sure how much you need for a Sunday roast? Ring the shop and ask for a butcher.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <b>Whittingham</b>
+    <p>12 Market Street<br>01632 960 123</p>
+  </div>
+</footer>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="brick" width="60" height="24" patternUnits="userSpaceOnUse">
+      <rect width="60" height="24" fill="#9b5b45"/>
+      <path d="M0 11.5H60M0 23.5H60M15 0V12M45 12V24" stroke="#c9b9a6" stroke-width="2"/>
+    </pattern>
+    <pattern id="tile" width="22" height="22" patternUnits="userSpaceOnUse">
+      <rect width="22" height="22" fill="#fbfbf9"/>
+      <path d="M0 .5H22M.5 0V22" stroke="#d6d2cb" stroke-width="1"/>
+    </pattern>
+    <pattern id="stripe" width="80" height="10" patternUnits="userSpaceOnUse">
+      <rect width="40" height="10" fill="#c8102e"/>
+      <rect x="40" width="40" height="10" fill="#fff"/>
+    </pattern>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#28343a"/>
+      <stop offset="1" stop-color="#435257"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d58b"/>
+      <stop offset="1" stop-color="#e39a42"/>
+    </linearGradient>
+    <symbol id="shop" viewBox="0 0 1600 720" width="1600" height="720"></symbol>
+  </defs>
+</svg>
+
+<script>
+{
+  const PRODUCTS = [
+    ["Rib-eye steaks", "Dry-aged 28 days, 2 x 250g", "£16.50", "pack"],
+    ["Lamb shoulder", "Bone in, about 1.8kg", "£24.00", "joint"],
+    ["Pork and leek sausages", "Made here, pack of 6", "£5.20", "pack"],
+    ["Free-range chicken", "Whole bird, about 1.6kg", "£11.90", "bird"],
+    ["Beef mince", "15% fat, 500g", "£5.80", "pack"],
+    ["Smoked back bacon", "Dry-cured, 300g", "£4.60", "pack"]
+  ];
+  const DEPTS = [
+    ["Beef", "18 cuts"], ["Lamb", "12 cuts"], ["Pork", "14 cuts"], ["Poultry", "11 cuts"],
+    ["Sausages and burgers", "16 lines"], ["Deli and cured", "13 lines"], ["Barbecue and boxes", "12 boxes"]
+  ];
+
+  document.getElementById("tickets").innerHTML = PRODUCTS.map(([n, d, p, per]) =>
+    `<article class="ticket"><h3>${n}</h3><p>${d}</p><div class="price">${p}</div><div class="per">per ${per}</div><button type="button">Add to basket</button></article>`
+  ).join("");
+  document.getElementById("dlist").innerHTML = DEPTS.map(([n, c]) =>
+    `<li><a href="#"><b>${n}</b><span>${c}</span></a></li>`
+  ).join("");
+
+  let s = 7;
+  const rand = () => (s = s * 16807 % 2147483647) / 2147483647;
+
+  const cut = (x, y) => {
+    const w = 34 + rand() * 18, h = 18 + rand() * 8, r = rand() > .5;
+    const col = r ? "#b3313b" : "#c9545c";
+    return `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="${h / 2}" fill="${col}"/>
+      <path d="M${x - w / 3} ${y - 2}q${w / 3} ${-h / 3} ${w * .6} ${2}" stroke="#f3e3da" stroke-width="3" fill="none"/>
+      <circle cx="${x + w / 2 - 4}" cy="${y - h / 2 + 2}" r="5" fill="#4f7a3a"/>`;
+  };
+
+  const windowAt = x0 => {
+    const w = 480;
+    let out = `<rect x="${x0}" y="390" width="${w}" height="210" fill="url(#glass)"/>
+      <rect x="${x0 + 10}" y="400" width="${w - 20}" height="110" fill="url(#tile)"/>
+      <rect x="${x0 + 10}" y="508" width="${w - 20}" height="14" fill="#e9e6e1"/>
+      <rect x="${x0 + 10}" y="522" width="${w - 20}" height="68" fill="#2b2622"/>`;
+    for (let i = 0; i < 5; i++) {
+      const tx = x0 + 24 + i * 90;
+      out += `<rect x="${tx}" y="490" width="78" height="24" rx="4" fill="#c4c8cc"/>`;
+      out += cut(tx + 24, 500) + cut(tx + 54, 503);
+      out += `<rect x="${tx + 50}" y="474" width="26" height="15" fill="#fff"/><path d="M${tx + 54} 481h18" stroke="#c8102e" stroke-width="3"/>`;
+    }
+    out += `<path d="M${x0 + 160} 390V600M${x0 + 320} 390V600" stroke="#161412" stroke-width="8"/>
+      <polygon points="${x0 + 40},390 ${x0 + 120},390 ${x0 + 30},600 ${x0},600 ${x0},470" fill="#fff" opacity=".1"/>
+      <polygon points="${x0 + 250},390 ${x0 + 280},390 ${x0 + 200},600 ${x0 + 170},600" fill="#fff" opacity=".07"/>
+      <rect x="${x0}" y="390" width="${w}" height="210" fill="none" stroke="#161412" stroke-width="12"/>`;
+    return out;
+  };
+
+  let scallops = "";
+  for (let x = 140, i = 0; x < 1460; x += 40, i++) {
+    scallops += `<path d="M${x} 378a20 20 0 0 0 40 0z" fill="${i % 2 ? "#fff" : "#c8102e"}" stroke="#7d0f1c" stroke-width="1"/>`;
+  }
+
+  let slabs = "";
+  for (let x = -40; x < 1640; x += 150) slabs += `<path d="M${x} 640L${x - 60} 720" stroke="#bdb6ab" stroke-width="2"/>`;
+
+  document.getElementById("shop").innerHTML = `
+    <rect width="1600" height="720" fill="url(#brick)"/>
+    <g fill="#efe9df" stroke="#161412" stroke-width="6">
+      <rect x="300" y="-20" width="170" height="170"/><rect x="1130" y="-20" width="170" height="170"/>
+    </g>
+    <path d="M385 -20V150M300 70H470M1215 -20V150M1130 70H1300" stroke="#161412" stroke-width="6"/>
+    <rect x="60" y="172" width="1480" height="18" fill="#161412"/>
+    <rect x="80" y="180" width="60" height="460" fill="#161412"/>
+    <rect x="1460" y="180" width="60" height="460" fill="#161412"/>
+    <rect x="140" y="190" width="1320" height="110" fill="#7d0f1c"/>
+    <rect x="152" y="200" width="1296" height="90" fill="none" stroke="#e2b450" stroke-width="3"/>
+    <text x="804" y="270" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="76" fill="#3a0710">WHITTINGHAM</text>
+    <text x="800" y="266" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="76" fill="#e2b450">WHITTINGHAM</text>
+    <text x="270" y="256" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#e2b450">FAMILY</text>
+    <text x="1330" y="256" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#e2b450">BUTCHERS</text>
+    <rect x="140" y="300" width="1320" height="340" fill="#161412"/>
+    ${windowAt(160)}
+    ${windowAt(960)}
+    <rect x="690" y="380" width="220" height="260" fill="#161412"/>
+    <rect x="715" y="402" width="170" height="140" fill="url(#glow)"/>
+    <path d="M800 402V542" stroke="#161412" stroke-width="6"/>
+    <rect x="715" y="556" width="170" height="70" fill="#211d1a" stroke="#3a342f" stroke-width="3"/>
+    <path d="M770 410L800 430L830 410" stroke="#161412" stroke-width="2" fill="none"/>
+    <rect x="758" y="430" width="84" height="36" fill="#fff" stroke="#161412" stroke-width="2"/>
+    <text x="800" y="455" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-weight="700" font-size="20" fill="#c8102e">OPEN</text>
+    <circle cx="868" cy="560" r="7" fill="#e2b450"/>
+    <text x="800" y="372" text-anchor="middle" font-family="Alfa Slab One, Georgia, serif" font-size="28" fill="#e2b450">12</text>
+    <polygon points="140,300 1460,300 1440,378 160,378" fill="url(#stripe)"/>
+    <path d="M140 300H1460" stroke="#7d0f1c" stroke-width="6"/>
+    ${scallops}
+    <polygon points="160,398 1440,398 1440,430 160,450" fill="#000" opacity=".16"/>
+    <rect x="140" y="600" width="1320" height="40" fill="url(#tile)"/>
+    <rect x="140" y="632" width="1320" height="8" fill="#161412"/>
+    <rect x="0" y="640" width="1600" height="80" fill="#d3cdc4"/>
+    <path d="M0 668H1600" stroke="#bdb6ab" stroke-width="2"/>
+    ${slabs}
+    <rect x="690" y="640" width="220" height="14" fill="#b4aca1"/>
+    <g>
+      <polygon points="1180,700 1210,560 1290,560 1320,700" fill="#3b2a1c"/>
+      <rect x="1196" y="572" width="108" height="110" fill="#1f2421"/>
+      <text x="1250" y="600" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-weight="700" font-size="17" fill="#f2efe8">Today</text>
+      <text x="1250" y="628" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-size="14" fill="#f2efe8">Rib of beef</text>
+      <text x="1250" y="650" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-size="14" fill="#f2efe8">Lamb shanks</text>
+      <text x="1250" y="672" text-anchor="middle" font-family="Libre Franklin, Arial, sans-serif" font-size="14" fill="#f2efe8">Game pie</text>
+    </g>
+    <ellipse cx="1250" cy="706" rx="80" ry="8" fill="#000" opacity=".15"/>`;
+
+  const stage = document.getElementById("stage");
+  const walk = document.getElementById("walk");
+  walk.addEventListener("click", () => {
+    stage.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+    stage.classList.add("in");
+  });
+  document.getElementById("back").addEventListener("click", () => {
+    stage.classList.remove("in");
+    walk.focus();
+  });
+}
+</script>
+</body>
+</html>
